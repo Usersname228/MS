@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Народы России - Интерактивная карта</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            margin-bottom: 100px;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #f0f0f0;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 150px 0 100px;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 12px 30px;
+            width: 350px;
+            height: 100px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            background: #523535;
+        }
+
+        .features {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .container-features{
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .slider-container {
+            position: absolute; 
+            left: 50%;
+            transform: translate(-50%);
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.8s ease-in-out;
+            height: 500px;
+        }
+
+        .slide {
+            min-width: 100%;
+            display: flex;
+            background: white;
+        }
+
+        .slide-image {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .slide:hover .slide-image img {
+            transform: scale(1.05);
+        }
+
+        .slide-content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+        }
+
+        .slide-subtitle {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .slide-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .slide-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .slide-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        .slide-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .slider-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-dot.active {
+            background: white;
+            transform: scale(1.2);
+        }
+
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: #333;
+            transition: all 0.3s ease;
+            z-index: 10;
+            border: none;
+        }
+
+        .slider-arrow:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .slider-arrow.prev {
+            left: 20px;
+        }
+
+        .slider-arrow.next {
+            right: 20px;
+        }
+
+        .auto-play-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .auto-play-indicator .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .slide {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .slider {
+                height: auto;
+            }
+
+            .slide-image {
+                height: 300px;
+            }
+
+            .slide-content {
+                padding: 30px 20px;
+            }
+
+            .slide-title {
+                font-size: 2em;
+            }
+
+            .auto-play-indicator {
+                top: 10px;
+                right: 10px;
+                font-size: 10px;
+            }
+        }
+
+        .stooped-info{
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100px;
+            text-align: center;
+        }
+
+        .stooped-info-h2{
+            padding-top: 15px;
+            color: rgb(138, 222, 255);
+            
+        }
+        
+        .stooped-info-h3{
+            color: white;
+        }
+
+        .about {
+            padding: 80px 0;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-image {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 400px;
+            border-radius: 10px;
+        }
+        
+        .video-css{
+            display: block; 
+            margin-left: auto; 
+            margin-right: auto;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container-map {
+            max-width: 2600px;
+            margin: auto;
+            padding: 20px;
+            margin-top: 0px;
+        }
+        
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .map-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            
+        }
+        
+        .map {
+            position: relative;
+            background-image: url("12.jpg");
+            width: 1280px;
+            height: 802px;
+            /* background-color: #e8f4f8; */
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .region {
+            position: absolute;
+            border: 1px solid #ff0000;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            color: rgb(255, 0, 0);
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            padding: 5px;
+        }
+        
+        .slide-button-a{
+            color: #eee;
+        }
+
+        .region:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .info-panel {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .info-panel h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .info-content {
+            display: none;
+        }
+        
+        .info-content.active {
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-top: 1px solid #ddd;
+        }
+/* 
+        .region {
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .region:hover {
+            opacity: 0.8;
+        } */
+        
+        @media (max-width: 900px) {
+            .map {
+                width: 95%;
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .map {
+                height: 300px;
+            }
+            
+            .region {
+                font-size: 10px;
+                padding: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="nav-container">
+            <div class="logo">РУмесло</div>
+            <ul class="nav-links">
+                <li><a href="#home">Главная</a></li>
+                <li><a href="#features">Возможности</a></li>
+                <li><a href="#interactive-map">Интерактивная карта</a></li>
+                <li><a href="#about">О нас</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Добро пожаловать на сайт!</h1>
+            <p>Это не просто народы России!</p>
+            <a href="#interactive-map" class="cta-button"><h2>Интерактивная карта России.</h2></a>
+        </div>
+    </section>
+
+    <div class="slider-container">
+        <!-- Индикатор автопрокрутки -->
+        <div class="auto-play-indicator">
+            <div class="dot"></div>
+            Автопрокрутка
+        </div>
+
+        <div class="slider">
+            <!-- Слайд 1 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/2.png" alt="Якуты">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Якуты</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 2 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/3.png" alt="Долганы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Долганы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 3 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/4.jpg" alt="Хакасы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Хакасы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 4 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/5.jpg" alt="Чулымцы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Чулымцы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 5 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/6.jpg" alt="Нганасаны">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Нганасаны</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 6 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/7.jpg" alt="Энцы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Энцы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 7 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/8.jpg" alt="Ненцы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Ненцы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 8 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/9.jpg" alt="Селькупы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Селькупы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 9 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/10.jpg" alt="Эвенки">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Эвенки</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 10 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/11.jpg" alt="Нанайцы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Нанайцы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 11 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/12.jpg" alt="Эвены">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Эвены</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 12 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/13.jpg" alt="Украинцы">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Украинцы</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+
+            <!-- Слайд 13 -->
+            <div class="slide">
+                <div class="slide-image">
+                    <img src="Img-slider/14.jpg" alt="Русские">
+                </div>
+                <div class="slide-content">
+                    <div class="slide-subtitle">Народ</div>
+                    <h2 class="slide-title">Русские</h2>
+                    <p class="slide-text">Исследуйте самые интересные народы России. От сибирков до южных народов. Все они по своему интересные и незабываемы, многие из них вымирают, но здесь они будут жить всегда</p>
+                    <a href="#russia-map" class="slide-button-a"><button class="slide-button">Узнать больше</button></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Стрелки управления -->
+        <button class="slider-arrow prev">❮</button>
+        <button class="slider-arrow next">❯</button>
+
+        <!-- Точки навигации -->
+        <div class="slider-controls">
+            <div class="slider-dot active"></div>
+            <div class="slider-dot"></div>
+            <div class="slider-dot"></div>
+            <div class="slider-dot"></div>
+        </div>
+    </div>
+
+    <div class="stooped-info">
+        <h2 class="stooped-info-h2"  id="interactive-map"><strong>Открой для себя богатый мир народных промыслов России с нашей</strong> интерактивной картой!</h2>
+        <h3 class="stooped-info-h3">Кликайте на интересующие вас регионы, чтобы увидеть информацию о местных традиционных ремеслах, истории и мастерах.</h3>
+    </div>
+
+    <div class="container-map">
+        
+        <div class="map-container">
+            <div class="map" id="russia-map">
+                <!-- Регионы будут добавлены через JavaScript -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2>Информация о народах России</h2>
+            <div class="info-content" id="default-info">
+                <p>Выберите регион на карте, чтобы узнать о народах проживающих на этих землях. Кликните по точке что-бы узнать подробнее.</p>
+                <p>Россия - многонациональное государство, на территории которого проживает более 190 народов.</p>
+            </div>
+            
+            <div class="info-content" id="Krasnoir-info">
+                <h3>Красноярский край</h3>
+                <p>Красноярский край — многонациональный регион, где наряду с русскими и другими народами проживают коренные малочисленные народы. 
+                    К ним относятся <strong>долганы, нганасаны, ненцы, энцы, селькупы, кеты, эвенки, якуты, хакасы, чулымцы, нанайцы и эвены.</strong> 
+                    Их традиционные промыслы: <strong><em>оленеводство, охота, рыболовство, художественная обработка меха, кости и дерева, создание одежды и обуви из оленьего меха и рыбьей кожи, вышивка бисером и резьба по кости. </em></strong>
+                    Эти ремесла отражают адаптацию к суровым условиям Севера и Сибири. 
+                    В современном мире они имеют большое значение для сохранения культурной идентичности этих народов. 
+                    Традиционные орнаменты и техники служат источником вдохновения для современных дизайнеров и художников. 
+                    Изделия народных промыслов поддерживают местную экономику через развитие этнотуризма и сувенирного производства. 
+                    Уникальные знания об использовании натуральных материалов соответствуют принципам экологичности и устойчивого развития. 
+                    Таким образом, культурное наследие коренных народов Красноярского края остается живым и востребованным.</p>
+            </div>
+            
+            <div class="info-content" id="Ikytsk-info">
+                <h3>Республика Саха (Якутия)</h3>
+                <p>Республика Саха (Якутия) — многонациональный регион, где проживают <strong>якуты (саха), эвенки, эвены, юкагиры и другие народы.</strong> 
+                    Коренное население сохраняет уникальные традиционные промыслы, такие как <strong><em>резьба по кости мамонта и дереву, ювелирное искусство и шитье национальной одежды. 
+                    Мастера создают утварь из дерева (чороны, кытыйа), обрабатывают оленьи шкуры и бересту. </em></strong>
+                    Традиционные орнаменты и техники украшения одежды бисером, мехом и металлом имеют глубокое культурное и сакральное значение. 
+                    Эти ремесла отражают адаптацию к суровым условиям Севера и тесную связь с природой. 
+                    В современном мире они играют ключевую роль в сохранении культурной идентичности коренных народов Якутии. Уникальные изделия служат источником вдохновения для дизайнеров и художников. 
+                    Развитие народных промыслов поддерживает местную экономику через туризм и сувенирное производство. Таким образом, культурное наследие Республики Саха остается живым и востребованным.</p>
+            </div>
+            
+            <div class="info-content" id="Anadr-info">
+                <h3>Чукотский автономный округ</h3>
+                <p>Чукчи называли себя "лыгъоравэтлян" ("настоящие люди") и были одним из немногих народов, кого не смогла завоевать Российская империя - их присоединили договором. 
+                    Около 16 000 человек, делятся на оленных и береговых. 
+                    Создали уникальную упряжку из 5-6 оленей "веером". 
+                    Традиционная кухня включает ферментированное мясо копальхен. 
+                    До XX века практиковали ритуальный суицид стариков</p>
+            </div>
+            
+            <div class="info-content" id="Mag-info">
+                <h3>Магаданская область</h3>
+                <p>Магаданская область — многонациональный регион, где, помимо преобладающих русских, проживают коренные малочисленные народы Севера. 
+                    К ним относятся <strong>эвены, коряки, ительмены, юкагиры, чуванцы, орочи и юпики.</strong> 
+                    Их традиционные ремесла, такие как<strong><em> оленеводство, обработка меха и рыбьей кожи, резьба по кости и дереву, тесно связаны с природой. </em></strong>
+                    Традиционная одежда из меха и ровдуги максимально приспособлена к суровому климату. 
+                    В 2025 году эти ремесла сохраняют большое значение как уникальное культурное наследие. Они являются экологичными, так как используют натуральные материалы и безотходные технологии. 
+                    Их орнаменты и техники вдохновляют современных дизайнеров на создание новых коллекций. Изделия мастеров поддерживают местную экономику через развитие этнотуризма и сувенирного рынка. 
+                    Кроме того, традиционная меховая одежда остается функционально незаменимой для жизни и работы в условиях Крайнего Севера. 
+                    Таким образом, ремесла коренных народов — это живая связь времен и важный ресурс для устойчивого развития региона.</p>
+            </div>
+            
+            <div class="info-content" id="Mos-info">
+                <h3>Московская область</h3>
+                <p>До прихода славян земли современной Московской области населяли <strong>финно-угорские племена меря и мещера.</strong> 
+                    Их хозяйственный уклад был основан на <strong><em>подсечно-огневом земледелии, охоте, рыболовстве и собирательстве. 
+                    Они также были искусными ремесленниками, особенно в кузнечном и ювелирном деле.</em></strong> 
+                    В VIII-IX веках началось постепенное расселение славянских племён <strong>вятичей и кривичей.</strong> 
+                    Славяне принесли более развитое <strong><em>пашенное земледелие, гончарный круг и новые ремёсла.</em></strong>
+                    Процесс колонизации в основном носил мирный характер, приводя к ассимиляции финно-угорского населения. 
+                    В результате к XI-XII векам сформировалось новое население, вобравшее в себя обе культурные традиции. Наследие финно-угров сохранилось в топонимике и археологических находках. 
+                    Славянский компонент определил язык и дальнейшее историческое развитие региона. 
+                    Этот синтез культур заложил основу для формирования ядра Российского государства.</p>
+            </div>
+            
+            <div class="info-content" id="Twer-info">
+                <h3>Тверская область</h3>
+                <p>Тверские карелы - потомки беженцев из Карелии XVII века, сохранили уникальный диалект карельского языка. 
+                    Потомки переселенцев после Столбовского мира 1617 года. 
+                    Сохранили рунопевческие традиции и вышивку с древними символами. 
+                    Уникальный "тверской" диалект карельского языка. 
+                    Традиционно занимались льноводством и лесными промыслами</p>
+            </div>
+            
+            <div class="info-content" id="CPB-info">
+                <h3>Ленинградская область</h3>
+                <p>Здесь живут: русские, финны, ижорцы, водь, ингерманландцы. 
+                    Ижорцы создавали знаменитые ижорские ножи, которые высоко ценились по всей России. 
+                    Всего около 1 000 человек, язык на грани исчезновения. Исторически - искусные мореходы и судостроители. 
+                    Женский костюм с "нагрудником" из монет и бисера. Сохранили руны, схожие с карело-финскими</p>
+            </div>
+            
+            <div class="info-content" id="Volg-info">
+                <h3>Волгоградская область</h3>
+                <p>Здесь живут: русские, татары, казахи, украинцы, калмыки. 
+                    Калмыки - единственный монгольский народ в Европе, исповедующий тибетский буддизм. 
+                    Единственный монгольский народ Европы, исповедующий буддизм. Переселились из Джунгарии в XVII веке. 
+                    Традиционная борьба "ноолдан", скачки на верблюдах. Знамениты калмыцким чаем с молоком, солью и маслом</p>
+            </div>
+
+            <div class="info-content" id="Oren-info">
+                <h3>Оренбургская область</h3>
+                <p>Здесь сложилась уникальная культура оренбургских казахов, известных своими пуховыми платками. 
+                    Оренбургские казахи сохранили родоплеменное деление на жузы. 
+                    Знамениты юртами с богатым убранством и ковроткачеством. Пуховые платки вяжут из подшёрстка местных коз. 
+                    Сохранили традиции гостеприимства "конакasy"</p>
+            </div>
+
+            <div class="info-content" id="Sal-info">
+                <h3>Ямало-Ненецкий автономный округ</h3>
+                <p>Коренные народы Ямало-Ненецкого автономного округа — ненцы, ханты, селькупы — сохраняют уникальные ремёсла, 
+                    основанные на кочевом образе жизни и оленеводстве. Всемирную известность получило их мастерское изготовление малиц, 
+                    ягушек и другой меховой одежды, идеально приспособленной к условиям Крайнего Севера. 
+                    Искусная резьба по кости и рогу оленя воплощается в создании украшений, пуговиц и ритуальных предметов. 
+                    Особой красотой отличается меховая мозаика и инкрустация сукном, используемые для украшения сумок и чехлов. 
+                    Эти самобытные промыслы являются неотъемлемой частью живого культурного наследия народов Ямала.</p>
+            </div>
+
+            <div class="info-content" id="Hab-info">
+                <h3>Хабаровский край</h3>
+                <p>Коренные малочисленные народы Севера составляют 1,7% населения Хабаровского края, и для восьми этносов этот регион является исторической территорией проживания. 
+                    К ним относятся нанайцы, негидальцы, нивхи, орочи, удэгейцы, ульчи, эвенки и эвены. 
+                    Крупнейшим из этих народов являются <strong>нанайцы, численность которых в крае превышает 11 000 человек.</strong> 
+                    Традиционный уклад жизни этих народов тесно связан с природой и включает <strong><em>рыболовство, охоту и морской зверобойный промысел. 
+                    Они сохраняют уникальные ремесла, такие как обработка рыбьей кожи, меховая мозаика и самобытное декоративное искусство. 
+                    Орнаменты, вышивка и аппликации на одежде несут в себе глубокий культурный смысл. </em></strong>
+                    Сохранение и развитие этих традиционных промыслов играет ключевую роль в поддержании этнической идентичности коренных народов. 
+                    Их культурное наследие представляет собой неотъемлемую часть многообразия Дальнего Востока России. 
+                    Таким образом, эти народы продолжают оставаться хранителями уникальных знаний и адаптаций к условиям своего региона.
+            </div>
+
+            <div class="info-content" id="Krasnd-info">
+                <h3>Краснодарский край</h3>
+                <p>Краснодарский край, исторически сформированный как многонациональный регион, объединяет традиции русских, украинцев, 
+                    армян, адыгов и других народов. Исконно казачьи ремёсла включают в себя плетение из лозы и чакана, гончарное дело, а также изготовление традиционной одежды. 
+                    Среди адыгского населения (черкесов) высоко развито старинное искусство золотого шитья, украшавшего национальные костюмы. 
+                    Широкую известность получило кубанское ткачество, создающее яркие узорные рушники и ковры. 
+                    Это разнообразие народных промыслов создаёт уникальный культурный облик Кубани.</p>
+            </div>
+
+            <div class="info-content" id="NOWSIB-info">
+                <h3>Сибирский федеральный округ</h3>
+                <p>Новосибирск, как крупнейший культурный и промышленный центр Сибири, объединяет традиции многих народов России. 
+                    В городе развиты как современные виды творчества, так и сохраняются народные промыслы, привезенные переселенцами. 
+                    Мастера возрождают сибирскую резьбу по дереву, характерную для русских старожилов, и искусство валяния из шерсти. 
+                    Также можно встретить мастерские по керамике и гончарному делу, продолжающие традиции разных народов. 
+                    Благодаря тесному соседству культур, в Новосибирске развивается декоративно-прикладное искусство, 
+                    вдохновленное как славянскими, так и коренными сибирскими мотивами.</p>
+            </div>
+
+            <div class="info-content" id="Gro-info">
+                <h3>Чеченская Республика</h3>
+                <p>Чеченская Республика обладает богатейшими культурными традициями, основу которых составляют ремёсла коренного чеченского народа. 
+                    Всемирную известность получило чеченское оружейное дело, особенно искусство изготовления и украшения клинков и кинжалов «кавказского типа». 
+                    Не менее знаменито старинное золотошвейное искусство «тахта», украшавшее женские платья и головные уборы замысловатыми узорами. 
+                    Мастера также издавна развивали резьбу по камню и дереву, что отражалось в убранстве боевых башен и предметов быта. 
+                    Эти самобытные промыслы являются гордостью народа и неотъемлемой частью его культурного наследия.</p>
+            </div>
+
+            <div class="info-content" id="Kal-info">
+                <h3>Калининградская область</h3>
+                <p>Коренные ремёсла Калининградской области уходят корнями в глубокую древность, начиная с обработки янтаря и гончарства культурами каменного века. 
+                    <strong>Прусское наследие</strong>, хотя и было в значительной степени ассимилировано, оставило след в орнаментах и технологиях. 
+                    Уникальное ремесло региона — <strong><em>изготовление куршанами резных деревянных флюгеров для рыбацких лодок, ставших их опознавательным знаком. 
+                    Традиционное деревянное зодчество с резными украшениями и характерной сине-белой цветовой гаммой также является яркой чертой местной культуры. Однако немецкое влияние и, в особенности, советская индустриализация привели к исчезновению многих аутентичных практик. 
+                    </em></strong>В советский период было создано массовое промышленное производство янтаря, сделавшее область мировым центром этого промысла. Сегодня предпринимаются усилия по возрождению утраченных традиций, чему способствует статус Куршской косы как объекта Всемирного наследия ЮНЕСКО. 
+                    Таким образом, ремёсла региона представляют собой сложный сплав архаичных балтских традиций, последующих влияний и современных трансформаций.</p>
+            </div>
+        </div>
+        
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Зачем мы это делаем?</h2>
+                    <p>Мы — цифровой мост между вековыми традициями и современным миром. </p>
+                    <p>Мы использует передовые технологии, чтобы сохранить, актуализировать и сделать доступным уникальное наследие народов России для каждого.</p>
+                </div>
+                <div class="about-image">
+                    <video width="611" height="390" controls autoplay muted class="video-css">
+                        <source src="Video/lesson.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+    </div>
+    
+    <section class="features" id="features">
+        <div class="container-features">
+            <div class="section-title">
+                <h2>Наши преимущества</h2>
+                <p>О чем наш сайт? </p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👨‍👩‍👧‍👦</div>
+                    <h3>Народы</h3>
+                    <p>Мы покажем вам, какие малочисленные народы нашей страны проживают на территории России</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💡</div>
+                    <h3>Идеи</h3>
+                    <p>Мало кто задумывается что у нас в стране живут вымерающие народы</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>История</h3>
+                    <p>Мы хотим что бы эти народы все помнили и знали, о их существовании</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <p>© 2025 Карта народов России. Информация носит ознакомительный характер.</p>
+    </footer>
+
+    <script>
+        class AutoSlider {
+            constructor(container) {
+                this.container = container;
+                this.slider = container.querySelector('.slider');
+                this.slides = container.querySelectorAll('.slide');
+                this.dots = container.querySelectorAll('.slider-dot');
+                this.prevBtn = container.querySelector('.slider-arrow.prev');
+                this.nextBtn = container.querySelector('.slider-arrow.next');
+                this.autoPlayIndicator = container.querySelector('.auto-play-indicator');
+                
+                this.currentSlide = 0;
+                this.slideCount = this.slides.length;
+                this.autoPlayInterval = null;
+                this.autoPlayDelay = 4000; // 4 секунды между слайдами
+                this.isAutoPlaying = true;
+                
+                this.init();
+            }
+            
+            init() {
+                // Обработчики событий
+                this.prevBtn.addEventListener('click', () => {
+                    this.stopAutoPlay();
+                    this.prev();
+                    this.restartAutoPlay();
+                });
+                
+                this.nextBtn.addEventListener('click', () => {
+                    this.stopAutoPlay();
+                    this.next();
+                    this.restartAutoPlay();
+                });
+                
+                // Обработчики для точек
+                this.dots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => {
+                        this.stopAutoPlay();
+                        this.goToSlide(index);
+                        this.restartAutoPlay();
+                    });
+                });
+                
+                // Автопрокрутка
+                this.startAutoPlay();
+                
+                // Пауза при наведении
+                this.container.addEventListener('mouseenter', () => {
+                    this.stopAutoPlay();
+                    this.autoPlayIndicator.style.opacity = '0.6';
+                });
+                
+                this.container.addEventListener('mouseleave', () => {
+                    this.startAutoPlay();
+                    this.autoPlayIndicator.style.opacity = '1';
+                });
+                
+                // Свайпы для мобильных устройств
+                this.addSwipeSupport();
+            }
+            
+            goToSlide(index) {
+                this.currentSlide = index;
+                this.updateSlider();
+            }
+            
+            next() {
+                this.currentSlide = (this.currentSlide + 1) % this.slideCount;
+                this.updateSlider();
+            }
+            
+            prev() {
+                this.currentSlide = (this.currentSlide - 1 + this.slideCount) % this.slideCount;
+                this.updateSlider();
+            }
+            
+            updateSlider() {
+                const translateX = -this.currentSlide * 100;
+                this.slider.style.transform = `translateX(${translateX}%)`;
+                
+                // Обновление активной точки
+                this.dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === this.currentSlide);
+                });
+            }
+            
+            startAutoPlay() {
+                this.stopAutoPlay();
+                this.isAutoPlaying = true;
+                this.autoPlayInterval = setInterval(() => {
+                    this.next();
+                }, this.autoPlayDelay);
+                
+                this.autoPlayIndicator.style.display = 'flex';
+            }
+            
+            stopAutoPlay() {
+                if (this.autoPlayInterval) {
+                    clearInterval(this.autoPlayInterval);
+                    this.autoPlayInterval = null;
+                }
+                this.isAutoPlaying = false;
+            }
+            
+            restartAutoPlay() {
+                setTimeout(() => {
+                    if (!this.isAutoPlaying) {
+                        this.startAutoPlay();
+                    }
+                }, 5000);
+            }
+            
+            addSwipeSupport() {
+                let startX = 0;
+                let endX = 0;
+                
+                this.container.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    this.stopAutoPlay();
+                });
+                
+                this.container.addEventListener('touchend', (e) => {
+                    endX = e.changedTouches[0].clientX;
+                    this.handleSwipe(startX, endX);
+                    this.restartAutoPlay();
+                });
+            }
+            
+            handleSwipe(startX, endX) {
+                const diff = startX - endX;
+                const swipeThreshold = 50;
+                
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        this.next();
+                    } else {
+                        this.prev();
+                    }
+                }
+            }
+        }
+        
+        // Инициализация слайдера при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            const sliderContainer = document.querySelector('.slider-container');
+            new AutoSlider(sliderContainer);
+        });
+
+        // Дополнительно: перезапуск автопрокрутки при возврате на вкладку
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                const sliderContainer = document.querySelector('.slider-container');
+                if (sliderContainer && sliderContainer._sliderInstance) {
+                    sliderContainer._sliderInstance.startAutoPlay();
+                }
+            }
+        });
+    </script>
+
+    <script>
+        // Данные о регионах России
+        const regions = [
+            {
+                href: 'Sitehtml/Krasnoir.html',
+                id: 'Krasnoir',
+                left: '665px',
+                top: '485px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Krasnoir-info',
+            },
+            {
+                href: 'Sitehtml/Ikytsk.html',
+                id: 'Ikytsk',
+                left: '875px',
+                top: '375px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Ikytsk-info'
+            },
+            {
+                href: 'Sitehtml/Anadr.html',
+                id: 'Anadr',
+                left: '1068px',
+                top: '130px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Anadr-info'
+            },
+            {
+                href: 'Sitehtml/Mag.html',
+                id: 'Mag',
+                left: '1060px',
+                top: '272px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Mag-info'
+            },
+            {
+                href: 'Sitehtml/Mos.html',
+                id: 'Mos',
+                left: '190px',
+                top: '415px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Mos-info'
+            },
+            {
+                href: 'Sitehtml/Twer.html',
+                id: 'Twer',
+                left: '188px',
+                top: '380px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Twer-info'
+            },
+            {
+                href: 'Sitehtml/CPB.html',
+                id: 'CPB',
+                left: '205px',
+                top: '330px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'CPB-info'
+            },
+            {
+                href: 'Sitehtml/Volg.html',
+                id: 'Volg',
+                left: '175px',
+                top: '535px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Volg-info'
+            },
+            {
+                href: 'Sitehtml/Oren.html',
+                id: 'Oren',
+                left: '282px',
+                top: '555px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Oren-info'
+            },
+            {
+                href: 'Sitehtml/Sal.html',
+                id: 'Sal',
+                left: '520px',
+                top: '410px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Sal-info'
+            },
+            {
+                href: 'Sitehtml/Hab.html',
+                id: 'Hab',
+                left: '1097px',
+                top: '510px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Hab-info'
+            },{
+                href: 'Sitehtml/Krasnd.html',
+                id: 'Krasnd',
+                left: '85px',
+                top: '550px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Krasnd-info'
+            },
+            {
+                href: 'Sitehtml/NOWSIB.html',
+                id: 'NOWSIB',
+                left: '533px',
+                top: '590px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'NOWSIB-info'
+            },
+            
+            {
+                href: 'Sitehtml/Gro.html',
+                id: 'Gro',
+                left: '117px',
+                top: '640px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Gro-info'
+            },
+            {
+                href: 'Sitehtml/Kal.html',
+                id: 'Kal',
+                left: '75px',
+                top: '290px',
+                width: '15px',
+                height: '15px',
+                color: 'red',
+                infoId: 'Kal-info'
+            }
+        ];
+
+        // Создание карты
+        const map = document.getElementById('russia-map');
+        
+        regions.forEach(region => {
+            const regionElement = document.createElement('div');
+            regionElement.className = 'region';
+            regionElement.id = region.id;
+            regionElement.style.left = region.left;
+            regionElement.style.top = region.top;
+            regionElement.style.width = region.width;
+            regionElement.style.height = region.height;
+            regionElement.style.backgroundColor = region.color;
+            regionElement.textContent = region.name;
+            
+            // Добавление обработчиков событий
+            regionElement.addEventListener('mouseover', () => {
+                showRegionInfo(region.infoId);
+            });
+            
+            regionElement.addEventListener('mouseout', () => {
+                hideAllInfo();
+                document.getElementById('default-info').classList.add('active');
+            });
+            
+            map.appendChild(regionElement);
+        });
+
+        // Функции для отображения информации о регионах
+        function showRegionInfo(infoId) {
+            hideAllInfo();
+            document.getElementById(infoId).classList.add('active');
+        }
+
+        function hideAllInfo() {
+            const allInfo = document.querySelectorAll('.info-content');
+            allInfo.forEach(info => {
+                info.classList.remove('active');
+            });
+        }
+
+        regions.forEach(region => {
+            const regionLink = document.createElement('a');
+            regionLink.className = 'region';
+            regionLink.id = region.id;
+            regionLink.style.left = region.left;
+            regionLink.style.top = region.top;
+            regionLink.style.width = region.width;
+            regionLink.style.height = region.height;
+            regionLink.style.backgroundColor = region.color;
+            regionLink.style.cursor = 'pointer';
+            regionLink.style.display = 'block';
+            regionLink.style.position = 'absolute';
+    
+            if (region.href) {
+                regionLink.href = region.href;
+                regionLink.target = '_blank'; // Открывать в новой вкладке
+            }
+    
+            // Добавляем обработчики для hover
+            regionLink.addEventListener('mouseover', () => {
+                showRegionInfo(region.infoId);
+            });
+    
+            regionLink.addEventListener('mouseout', () => {
+                hideAllInfo();
+                document.getElementById('default-info').classList.add('active');
+            });
+    
+            map.appendChild(regionLink);
+            });
+
+        // Изначально показываем информацию по умолчанию
+        document.getElementById('default-info').classList.add('active');
+    </script>
+</body>
+</html>
